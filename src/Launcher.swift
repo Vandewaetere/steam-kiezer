@@ -28,11 +28,18 @@ enum Launcher {
 
     static var crossoverRunning: Bool { !crossoverPIDs.isEmpty }
 
-    private static var crossoverPIDs: [pid_t] {
+    private static var crossoverPIDs: [pid_t] { pids(matching: "[\\\\/]steam\\.exe") }
+
+    /// Games that Steam in CrossOver started, from its steamapps/common folder.
+    private static var crossoverGamePIDs: [pid_t] {
+        pids(matching: "[\\\\/]steamapps[\\\\/]common[\\\\/].*\\.exe")
+    }
+
+    private static func pids(matching pattern: String) -> [pid_t] {
         let pgrep = Process()
         let output = Pipe()
         pgrep.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-        pgrep.arguments = ["-i", "-f", "[\\\\/]steam\\.exe"]
+        pgrep.arguments = ["-i", "-f", pattern]
         pgrep.standardOutput = output
         pgrep.standardError = FileHandle.nullDevice
         guard (try? pgrep.run()) != nil else { return [] }
@@ -57,6 +64,12 @@ enum Launcher {
             try open.run()
             open.waitUntilExit()
         case .crossover:
+            // During a game, Steam's window would cover it: go back to the game.
+            let games = crossoverGamePIDs
+            if !games.isEmpty {
+                if let pid = gameWindowPID(in: games) { raise(timeout: 3) { pid } }
+                return
+            }
             // If no window is open, starting Steam again makes it show one.
             if crossoverWindowPID == nil { try runSteamExe([]) }
             raiseCrossover(timeout: 5)
@@ -75,13 +88,31 @@ enum Launcher {
         return nil
     }
 
+    /// The game process that owns a window, also when that window is minimized.
+    private static func gameWindowPID(in games: [pid_t]) -> pid_t? {
+        let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
+        for window in windows where window[kCGWindowLayer as String] as? Int ?? 0 >= 0 {
+            let bounds = window[kCGWindowBounds as String] as? [String: Any]
+            if let pid = window[kCGWindowOwnerPID as String] as? pid_t, games.contains(pid),
+               let width = bounds?["Width"] as? Double, width >= 300 {
+                return pid
+            }
+        }
+        return nil
+    }
+
     /// Activates the process that owns the window, not steam.exe. Otherwise
     /// Wine keeps a full-screen Steam below the Dock.
     private static func raiseCrossover(timeout: TimeInterval) {
+        raise(timeout: timeout) { crossoverWindowPID }
+    }
+
+    /// Activates a process until it stays in front.
+    private static func raise(timeout: TimeInterval, _ target: () -> pid_t?) {
         let deadline = Date().addingTimeInterval(timeout)
         var inFront = 0
         while Date() < deadline, inFront < 4 {
-            if let pid = crossoverWindowPID {
+            if let pid = target() {
                 if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
                     inFront += 1
                 } else {

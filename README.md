@@ -67,6 +67,7 @@ What happens next:
 
 - **No Steam is running:** the picker opens.
 - **A Steam is already running:** it comes to the front right away, without the picker.
+- **A game from Steam in CrossOver is running:** you go back to the game; Steam's window stays where it is.
 
 ### Setting it from the terminal
 
@@ -86,7 +87,7 @@ Apple doesn't document this setting, so a macOS update may change it. If the but
 
 ### CrossOver limitation
 
-The Home button exception only applies to Steam for Mac. To macOS, Steam in CrossOver has no app ID of its own. A long press does bring that Steam to the front, but whether the button also opens the Steam menu there is untested.
+The Home button exception only applies to Steam for Mac. To macOS, Steam in CrossOver has no app ID of its own. A long press brings that Steam to the front when no game is running, but whether the button also opens the Steam menu there is untested.
 
 ### Switching
 
