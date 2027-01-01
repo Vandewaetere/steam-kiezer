@@ -68,6 +68,28 @@ Wat er dan gebeurt:
 - **Er draait geen Steam:** je krijgt het keuzescherm.
 - **Er draait al een Steam:** die komt meteen naar voren, zonder keuzescherm.
 
+### Instellen via de terminal
+
+Dit doet hetzelfde als stap 2:
+
+```sh
+defaults write com.apple.GameController homeButtonLongPressAction -string local.steam-kiezer
+```
+
+Terug naar gewoon Steam:
+
+```sh
+defaults write com.apple.GameController homeButtonLongPressAction -string com.valvesoftware.steam
+```
+
+Apple documenteert deze instelling niet, dus een macOS-update kan haar veranderen. Werkt de knop niet meteen, koppel je controller dan opnieuw of kies de app in Systeeminstellingen.
+
+### Beperking bij CrossOver
+
+De uitzondering voor de Home-knop geldt alleen voor Steam voor Mac. Steam in CrossOver heeft voor macOS geen eigen app-ID. Lang drukken haalt die Steam wel naar voren, maar of de knop daarin ook het Steam-menu opent, is niet getest.
+
+### Wisselen
+
 Wil je wisselen terwijl Steam draait? Sluit Steam eerst af, of houd **Option (⌥)** ingedrukt terwijl je Steam Kiezer opent.
 
 ## Problemen oplossen
