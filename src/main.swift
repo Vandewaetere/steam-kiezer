@@ -22,7 +22,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let gamepad = GamepadInput()
     private var window: PickerWindow?
 
+    /// Met Option ingedrukt of met --kies verschijnt het keuzescherm altijd.
+    private var forcePicker: Bool {
+        NSEvent.modifierFlags.contains(.option) || CommandLine.arguments.contains("--kies")
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if !forcePicker, let running = Launcher.running, (try? Launcher.focus(running)) != nil {
+            NSApp.terminate(nil)
+            return
+        }
         let window = PickerWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 560),
                                   styleMask: .borderless, backing: .buffered, defer: false)
         window.title = "Steam Kiezer"

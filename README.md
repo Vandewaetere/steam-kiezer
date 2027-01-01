@@ -55,6 +55,21 @@ Zet **Steam Kiezer** daarna in je Dock, in plaats van Steam zelf.
 
 Met de muis klik je gewoon op een icoon. Je koppelt een controller via **Systeeminstellingen > Bluetooth**.
 
+## De Home-knop van je controller
+
+Je kunt Steam Kiezer openen door de Home-knop (Xbox- of PS-knop) lang in te drukken:
+
+1. Open **Systeeminstellingen > Gamecontrollers**.
+2. Kies **Steam Kiezer** als app voor lang drukken op de Home-knop.
+3. Laat **Steam** in de lijst met uitzonderingen voor de Home-knop staan, zodat de knop in Steam zelf blijft werken.
+
+Wat er dan gebeurt:
+
+- **Er draait geen Steam:** je krijgt het keuzescherm.
+- **Er draait al een Steam:** die komt meteen naar voren, zonder keuzescherm.
+
+Wil je wisselen terwijl Steam draait? Sluit Steam eerst af, of houd **Option (⌥)** ingedrukt terwijl je Steam Kiezer opent.
+
 ## Problemen oplossen
 
 | Melding | Oplossing |

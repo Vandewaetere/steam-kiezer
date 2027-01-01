@@ -26,15 +26,42 @@ enum Launcher {
         !NSRunningApplication.runningApplications(withBundleIdentifier: nativeBundleID).isEmpty
     }
 
-    static var crossoverRunning: Bool {
+    static var crossoverRunning: Bool { !crossoverPIDs.isEmpty }
+
+    private static var crossoverPIDs: [pid_t] {
         let pgrep = Process()
+        let output = Pipe()
         pgrep.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
         pgrep.arguments = ["-i", "-f", "[\\\\/]steam\\.exe"]
-        pgrep.standardOutput = FileHandle.nullDevice
+        pgrep.standardOutput = output
         pgrep.standardError = FileHandle.nullDevice
-        guard (try? pgrep.run()) != nil else { return false }
+        guard (try? pgrep.run()) != nil else { return [] }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
         pgrep.waitUntilExit()
-        return pgrep.terminationStatus == 0
+        return String(decoding: data, as: UTF8.self).split(separator: "\n").compactMap { pid_t($0) }
+    }
+
+    /// De Steam die nu draait, als er een is.
+    static var running: Choice? {
+        if nativeRunning { return .native }
+        return crossoverRunning ? .crossover : nil
+    }
+
+    /// Haalt een Steam die al draait naar voren.
+    static func focus(_ choice: Choice) throws {
+        switch choice {
+        case .native:
+            let open = Process()
+            open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            open.arguments = [nativeApp]
+            try open.run()
+            open.waitUntilExit()
+        case .crossover:
+            // Een tweede start laat de draaiende Steam zijn venster tonen.
+            let pids = crossoverPIDs
+            try runSteamExe([])
+            pids.compactMap { NSRunningApplication(processIdentifier: $0) }.forEach { $0.activate() }
+        }
     }
 
     /// Draait op een achtergrondthread; `status` meldt de voortgang.
