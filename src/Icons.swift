@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Gedeelde glanzende tegel met een gloed in het midden.
+/// Shared glossy tile with a glow in the center.
 struct IconTile<Content: View>: View {
     let colors: [Color]
     let glow: Color
@@ -24,7 +24,7 @@ struct IconTile<Content: View>: View {
     }
 }
 
-/// Native: het Apple-logo.
+/// Native: the Apple logo.
 struct NativeIcon: View {
     var body: some View {
         IconTile(colors: [Color(red: 0.05, green: 0.55, blue: 0.95), Color(red: 0.03, green: 0.10, blue: 0.32)], glow: .cyan) {
@@ -41,7 +41,7 @@ struct NativeIcon: View {
     }
 }
 
-/// CrossOver: twee banen die over elkaar kruisen, met een venster in het midden.
+/// CrossOver: two crossing bands with a window in the center.
 struct CrossOverIcon: View {
     private func band(_ s: CGFloat, _ angle: Double, _ colors: [Color]) -> some View {
         Capsule()

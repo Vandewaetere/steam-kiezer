@@ -8,7 +8,7 @@ struct LaunchError: Error {
     let message: String
 }
 
-/// Sluit de ene Steam af en start de andere.
+/// Quits one Steam and starts the other.
 enum Launcher {
     static let bottle = "Steam"
     static let nativeApp = "/Applications/Steam.app"
@@ -41,13 +41,13 @@ enum Launcher {
         return String(decoding: data, as: UTF8.self).split(separator: "\n").compactMap { pid_t($0) }
     }
 
-    /// De Steam die nu draait, als er een is.
+    /// The Steam that is running now, if any.
     static var running: Choice? {
         if nativeRunning { return .native }
         return crossoverRunning ? .crossover : nil
     }
 
-    /// Haalt een Steam die al draait naar voren.
+    /// Brings a Steam that is already running to the front.
     static func focus(_ choice: Choice) throws {
         switch choice {
         case .native:
@@ -57,41 +57,71 @@ enum Launcher {
             try open.run()
             open.waitUntilExit()
         case .crossover:
-            // Een tweede start laat de draaiende Steam zijn venster tonen.
-            let pids = crossoverPIDs
-            try runSteamExe([])
-            pids.compactMap { NSRunningApplication(processIdentifier: $0) }.forEach { $0.activate() }
+            // If no window is open, starting Steam again makes it show one.
+            if crossoverWindowPID == nil { try runSteamExe([]) }
+            raiseCrossover(timeout: 5)
         }
     }
 
-    /// Draait op een achtergrondthread; `status` meldt de voortgang.
+    /// The process that owns Steam's visible window in CrossOver.
+    private static var crossoverWindowPID: pid_t? {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        for window in windows where window[kCGWindowOwnerName as String] as? String == "steamwebhelper.exe" {
+            let bounds = window[kCGWindowBounds as String] as? [String: Any]
+            if let width = bounds?["Width"] as? Double, width >= 300 {
+                return window[kCGWindowOwnerPID as String] as? pid_t
+            }
+        }
+        return nil
+    }
+
+    /// Activates the process that owns the window, not steam.exe. Otherwise
+    /// Wine keeps a full-screen Steam below the Dock.
+    private static func raiseCrossover(timeout: TimeInterval) {
+        let deadline = Date().addingTimeInterval(timeout)
+        var inFront = 0
+        while Date() < deadline, inFront < 4 {
+            if let pid = crossoverWindowPID {
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+                    inFront += 1
+                } else {
+                    inFront = 0
+                    NSRunningApplication(processIdentifier: pid)?.activate()
+                }
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+
+    /// Runs on a background thread; `status` reports progress.
     static func open(_ choice: Choice, status: (String) -> Void) throws {
         switch choice {
         case .native:
-            try require(nativeApp, "Steam voor Mac staat niet in Programma's.")
+            try require(nativeApp, "Steam for Mac is not in Applications.")
             if crossoverRunning {
-                status("Steam in CrossOver afsluiten…")
+                status("Quitting Steam in CrossOver…")
                 try runSteamExe(["-shutdown"])
-                try wait(quitTimeout, "Steam in CrossOver sluit niet af. Sluit het zelf en probeer opnieuw.") { !crossoverRunning }
+                try wait(quitTimeout, "Steam in CrossOver did not quit. Quit it yourself and try again.") { !crossoverRunning }
             }
-            status("Steam voor Mac starten…")
+            status("Starting Steam for Mac…")
             let open = Process()
             open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
             open.arguments = [nativeApp]
             try open.run()
-            try wait(startTimeout, "Steam voor Mac start niet.") { nativeRunning }
+            try wait(startTimeout, "Steam for Mac did not start.") { nativeRunning }
 
         case .crossover:
-            try require(wine, "CrossOver staat niet in Programma's.")
-            try require(steamExePath, "Steam staat nog niet in de CrossOver-bottle \"\(bottle)\".")
+            try require(wine, "CrossOver is not in Applications.")
+            try require(steamExePath, "Steam is not in the CrossOver bottle \"\(bottle)\" yet.")
             if nativeRunning {
-                status("Steam voor Mac afsluiten…")
+                status("Quitting Steam for Mac…")
                 NSRunningApplication.runningApplications(withBundleIdentifier: nativeBundleID).forEach { $0.terminate() }
-                try wait(quitTimeout, "Steam voor Mac sluit niet af. Sluit het zelf en probeer opnieuw.") { !nativeRunning }
+                try wait(quitTimeout, "Steam for Mac did not quit. Quit it yourself and try again.") { !nativeRunning }
             }
-            status("Steam in CrossOver starten…")
+            status("Starting Steam in CrossOver…")
             try runSteamExe([])
-            try wait(startTimeout, "Steam in CrossOver start niet.") { crossoverRunning }
+            try wait(startTimeout, "Steam in CrossOver did not start.") { crossoverRunning }
+            raiseCrossover(timeout: 25)
         }
     }
 

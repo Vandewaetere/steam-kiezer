@@ -22,9 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let gamepad = GamepadInput()
     private var window: PickerWindow?
 
-    /// Met Option ingedrukt of met --kies verschijnt het keuzescherm altijd.
+    /// Holding Option or passing --pick always shows the picker.
     private var forcePicker: Bool {
-        NSEvent.modifierFlags.contains(.option) || CommandLine.arguments.contains("--kies")
+        NSEvent.modifierFlags.contains(.option) || CommandLine.arguments.contains("--pick")
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -62,7 +62,7 @@ app.setActivationPolicy(.regular)
 let menu = NSMenu()
 let item = NSMenuItem()
 let submenu = NSMenu()
-submenu.addItem(withTitle: "Stop Steam Kiezer", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+submenu.addItem(withTitle: "Quit Steam Kiezer", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 item.submenu = submenu
 menu.addItem(item)
 app.mainMenu = menu

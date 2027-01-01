@@ -33,7 +33,7 @@ final class PickerModel: ObservableObject {
 
     private func launch() {
         let choice = selection
-        status = "Even geduld…"
+        status = "One moment…"
         DispatchQueue.global(qos: .userInitiated).async {
             var message: String?
             do {
@@ -54,11 +54,11 @@ struct PickerView: View {
 
     var body: some View {
         VStack(spacing: 34) {
-            Text("Welke Steam?")
+            Text("Which Steam?")
                 .font(.system(size: 38, weight: .bold, design: .rounded))
             HStack(spacing: 56) {
-                card(.native, "Native", "Steam voor Mac") { NativeIcon() }
-                card(.crossover, "CrossOver", "Windows-games") { CrossOverIcon() }
+                card(.native, "Native", "Steam for Mac") { NativeIcon() }
+                card(.crossover, "CrossOver", "Windows games") { CrossOverIcon() }
             }
             footer.frame(height: 28)
         }
@@ -103,12 +103,12 @@ struct PickerView: View {
             }
         } else if model.controllerConnected {
             HStack(spacing: 26) {
-                Label("Kies", systemImage: "dpad.fill")
+                Label("Select", systemImage: "dpad.fill")
                 Label("Open", systemImage: "a.circle.fill")
-                Label("Sluit", systemImage: "b.circle.fill")
+                Label("Close", systemImage: "b.circle.fill")
             }.opacity(0.7)
         } else {
-            Text("← →  kies     ↩  open     esc  sluit").opacity(0.6)
+            Text("← →  select     ↩  open     esc  close").opacity(0.6)
         }
     }
 }

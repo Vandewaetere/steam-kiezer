@@ -94,15 +94,15 @@ To switch while Steam is running, quit Steam first, or hold **Option (⌥)** whi
 
 ## Troubleshooting
 
-The app's interface is in Dutch. These are the messages you may see:
+| Message | Fix |
+|---|---|
+| Steam for Mac is not in Applications | `brew install --cask steam` |
+| CrossOver is not in Applications | `brew install --cask crossover` |
+| Steam is not in the CrossOver bottle yet | Follow step 2 and check that the bottle is named `Steam` |
+| … did not quit | Quit your game, then Steam itself, and try again |
+| … did not start | Open Steam directly once to see what is wrong |
 
-| Message | Meaning | Fix |
-|---|---|---|
-| Steam voor Mac staat niet in Programma's | Steam for Mac is not in Applications | `brew install --cask steam` |
-| CrossOver staat niet in Programma's | CrossOver is not in Applications | `brew install --cask crossover` |
-| Steam staat nog niet in de CrossOver-bottle | Steam is not in the CrossOver bottle yet | Follow step 2 and check that the bottle is named `Steam` |
-| … sluit niet af | Steam did not quit within 30 seconds | Quit your game, then Steam itself, and try again |
-| … start niet | Steam did not start within 40 seconds | Open Steam directly once to see what is wrong |
+**The Dock stays on top of full-screen Steam in CrossOver:** open Steam Kiezer again, or click once inside the Steam window. This happens when macOS considers the wrong CrossOver process active; Steam Kiezer activates the right one.
 
 Is your bottle named differently? Change `bottle` in `src/Launcher.swift` and rebuild the app.
 

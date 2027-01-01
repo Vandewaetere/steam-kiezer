@@ -5,7 +5,7 @@ enum PickerAction {
     case left, right, confirm, cancel
 }
 
-/// Vertaalt elke aangesloten controller naar acties voor het keuzescherm.
+/// Turns input from any connected controller into picker actions.
 final class GamepadInput {
     var onAction: (PickerAction) -> Void = { _ in }
     var onConnectionChange: (Bool) -> Void = { _ in }
@@ -40,7 +40,7 @@ final class GamepadInput {
         if pressed { onAction(action) }
     }
 
-    /// Eén stap per uitslag: de stick moet eerst terug naar het midden.
+    /// One step per push: the stick has to return to the center first.
     func stickMoved(_ x: Float) {
         if abs(x) < 0.3 {
             stickCentered = true
